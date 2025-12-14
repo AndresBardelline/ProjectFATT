@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venta - Attenta</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="p-4">
+
+<h2 class="page-title text-center">Registrar Venta</h2>
+
+<div class="container">
+
+    <!-- ===========================
+         DATOS DEL CLIENTE
+    ============================ -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Datos del Cliente</h5>
+        </div>
+        <div class="card-body">
+
+            <label class="label">Nombre del Cliente:</label>
+            <input type="text" id="clienteNombre" class="form-control mb-3">
+
+            <label class="label">CDI:</label>
+            <input type="text" id="clienteCDI" class="form-control mb-3">
+
+        </div>
+    </div>
+
+    <!-- ===========================
+         FORMULARIO DE ITEMS
+    ============================ -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Agregar Productos o Procesos</h5>
+        </div>
+
+        <div class="card-body">
+
+            <label class="label">Tratamiento / Producto:</label>
+            <select id="productoSelect" class="form-select mb-3" onchange="actualizarPrecio()">
+                <option value="">Seleccione...</option>
+            </select>
+
+            <label class="label">Precio ($):</label>
+            <input type="text" id="precio" class="form-control mb-3" readonly>
+
+            <label class="label">Cantidad:</label>
+            <input type="number" id="cantidad" class="form-control mb-3" min="1" value="1">
+
+            <button class="btn btn-success" onclick="agregarItem()">Agregar a la lista</button>
+        </div>
+    </div>
+
+    <!-- ===========================
+         TABLA DE ITEMS
+    ============================ -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Lista de Productos / Procesos</h5>
+        </div>
+
+        <div class="card-body">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Precio</th>
+                        <th>Cant.</th>
+                        <th>Total</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaItems"></tbody>
+            </table>
+
+            <div class="text-end mt-3">
+                <h4>Total General: <strong id="totalGeneral">$0.00</strong></h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTONES -->
+    <div class="text-center mt-4">
+        <button class="btn btn-primary" onclick="procesarFactura()">Procesar Factura</button>
+        <button class="btn btn-secondary" onclick="goTo('facturar.html')">Volver</button>
+    </div>
+</div>
+
+<script>
+const API_URL = "https://backendprojecto-svuv.onrender.com";
+let items = [];
+
+// ===========================
+// CARGAR PROCESOS
+// ===========================
+async function cargarProductos() {
+    const select = document.getElementById("productoSelect");
+    select.innerHTML = `<option value="">Seleccione...</option>`;
+
+    try {
+        const res = await fetch(`${API_URL}/procesos`);
+        const procesos = await res.json();
+
+        procesos.forEach(p => {
+            const option = document.createElement("option");
+            option.textContent = p.nombre;
+            option.dataset.precio = Number(p.valor);
+            select.appendChild(option);
+        });
+    } catch (err) {
+        alert("Error al cargar procesos");
+        console.error(err);
+    }
+}
+
+// ===========================
+// ACTUALIZAR PRECIO
+// ===========================
+function actualizarPrecio() {
+    const select = productoSelect;
+    if (!select.value) {
+        precio.value = "";
+        return;
+    }
+    precio.value = Number(
+        select.options[select.selectedIndex].dataset.precio
+    ).toFixed(2);
+}
+
+// ===========================
+// AGREGAR ITEM
+// ===========================
+function agregarItem() {
+    if (!productoSelect.value) return alert("Seleccione un proceso.");
+
+    const nombre = productoSelect.options[productoSelect.selectedIndex].textContent;
+    const precioUnit = Number(productoSelect.options[productoSelect.selectedIndex].dataset.precio);
+    const cant = Number(cantidad.value);
+
+    if (cant < 1) return alert("Cantidad inválida.");
+
+    items.push({
+        nombre,
+        precio: precioUnit,
+        cantidad: cant,
+        total: precioUnit * cant
+    });
+
+    mostrarItems();
+}
+
+// ===========================
+// MOSTRAR ITEMS
+// ===========================
+function mostrarItems() {
+    tablaItems.innerHTML = "";
+
+    items.forEach((item, index) => {
+        tablaItems.innerHTML += `
+            <tr>
+                <td>${item.nombre}</td>
+                <td>$${item.precio.toFixed(2)}</td>
+                <td>${item.cantidad}</td>
+                <td><strong>$${item.total.toFixed(2)}</strong></td>
+                <td>
+                    <button class="btn btn-danger btn-sm" onclick="eliminarItem(${index})">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    actualizarTotalGeneral();
+}
+
+function eliminarItem(i) {
+    items.splice(i, 1);
+    mostrarItems();
+}
+
+function actualizarTotalGeneral() {
+    const total = items.reduce((sum, i) => sum + i.total, 0);
+    totalGeneral.textContent = `$${total.toFixed(2)}`;
+}
+
+// ===========================
+// PROCESAR FACTURA (BACKEND)
+// ===========================
+async function procesarFactura() {
+    if (items.length === 0) return alert("Agregue al menos un proceso.");
+    if (!clienteNombre.value.trim()) return alert("Ingrese el nombre del cliente.");
+    if (!clienteCDI.value.trim()) return alert("Ingrese el CDI.");
+
+    const data = {
+        cliente: clienteNombre.value,
+        cdi: clienteCDI.value,
+        items,
+        total: items.reduce((s, i) => s + i.total, 0)
+    };
+
+    try {
+        const res = await fetch(`${API_URL}/ventas`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+
+        if (!res.ok) throw new Error("Error al guardar venta");
+
+        alert("Factura registrada correctamente ✅");
+        location.reload();
+    } catch (err) {
+        alert("Error al guardar la venta");
+        console.error(err);
+    }
+}
+
+function goTo(page) {
+    window.location.href = page;
+}
+
+window.onload = cargarProductos;
+</script>
+
+</body>
+</html>

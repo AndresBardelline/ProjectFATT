@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ingresar Cita</title>
+    <link rel="stylesheet" href="../style.css" />
+</head>
+
+<body>
+    <div class="menu-container">
+        <h2>Ingresar Cita</h2>
+
+        <form id="citaForm">
+            <input type="number" id="numero" placeholder="Número de cita" required />
+            <input type="text" id="nombres" placeholder="Nombres completos" required />
+            <input type="text" id="cedula" placeholder="Cédula" required maxlength="10" />
+            <input type="text" id="tratamiento" placeholder="Tratamiento" required />
+            <input type="date" id="fecha" required />
+            <input type="time" id="hora" required />
+
+            <button type="submit">Continuar</button>
+        </form>
+
+        <button class="logout" onclick="goBack()">Volver</button>
+    </div>
+
+    <script>
+        function goBack() {
+            window.location.href = "agendar.html";
+        }
+
+        document.getElementById("citaForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const cita = {
+                numero: document.getElementById("numero").value,
+                nombres: document.getElementById("nombres").value,
+                cedula: document.getElementById("cedula").value,
+                tratamiento: document.getElementById("tratamiento").value,
+                fecha: document.getElementById("fecha").value,
+                hora: document.getElementById("hora").value,
+            };
+
+            localStorage.setItem("cita_temporal", JSON.stringify(cita));
+
+            window.location.href = "resumenCita.html";
+        });
+    </script>
+</body>
+
+</html>

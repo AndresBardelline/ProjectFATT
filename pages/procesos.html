@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Procesos - Attenta</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="p-4">
+
+<div class="container">
+    <h1 class="text-center mb-4">Procesos</h1>
+
+    <!-- FORMULARIO -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Ingresar Proceso</h5>
+        </div>
+        <div class="card-body">
+            <form id="formProceso">
+                <div class="mb-3">
+                    <label class="form-label">Nombre del tratamiento:</label>
+                    <input type="text" id="nombreProceso" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Valor:</label>
+                    <input type="number" id="valorProceso" step="0.01" min="0" class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-success">Agregar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Registros de Procesos</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Valor</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProcesos"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="inventario.html" class="btn btn-secondary">Volver al Inventario</a>
+    </div>
+</div>
+
+<script>
+const API_URL = "https://backendprojecto-svuv.onrender.com";
+ // CAMBIA SI ES NECESARIO
+let procesos = [];
+
+// ============================
+// CARGAR PROCESOS
+// ============================
+async function cargarProcesos() {
+    try {
+        const res = await fetch(`${API_URL}/procesos`);
+        procesos = await res.json();
+        actualizarTabla();
+    } catch (error) {
+        alert("Error al cargar procesos");
+        console.error(error);
+    }
+}
+
+// ============================
+// ACTUALIZAR TABLA
+// ============================
+function actualizarTabla() {
+    const tabla = document.getElementById("tablaProcesos");
+    tabla.innerHTML = "";
+
+    procesos.forEach(proc => {
+        const fila = document.createElement("tr");
+
+        fila.innerHTML = `
+            <td>${proc.nombre}</td>
+            <td>$${proc.valor}</td>
+            <td class="text-center">
+                <button class="btn btn-warning btn-sm me-2"
+                    onclick="editarProceso(${proc.id}, '${proc.nombre}', ${proc.valor})">
+                    Editar
+                </button>
+                <button class="btn btn-danger btn-sm"
+                    onclick="eliminarProceso(${proc.id})">
+                    Eliminar
+                </button>
+            </td>
+        `;
+
+        tabla.appendChild(fila);
+    });
+}
+
+// ============================
+// AGREGAR PROCESO
+// ============================
+document.getElementById("formProceso").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const nombre = document.getElementById("nombreProceso").value.trim();
+    const valor = document.getElementById("valorProceso").value;
+
+    if (!nombre || !valor) return alert("Complete todos los campos");
+
+    try {
+        await fetch(`${API_URL}/procesos`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nombre, valor })
+        });
+
+        e.target.reset();
+        cargarProcesos();
+
+    } catch (error) {
+        alert("Error al agregar proceso");
+        console.error(error);
+    }
+});
+
+// ============================
+// EDITAR PROCESO
+// ============================
+async function editarProceso(id, nombreActual, valorActual) {
+    const nombre = prompt("Nuevo nombre:", nombreActual);
+    const valor = prompt("Nuevo valor:", valorActual);
+
+    if (!nombre || !valor) return;
+
+    try {
+        await fetch(`${API_URL}/procesos/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nombre, valor })
+        });
+
+        cargarProcesos();
+
+    } catch (error) {
+        alert("Error al editar proceso");
+        console.error(error);
+    }
+}
+
+// ============================
+// ELIMINAR PROCESO
+// ============================
+async function eliminarProceso(id) {
+    if (!confirm("¿Eliminar este proceso?")) return;
+
+    try {
+        await fetch(`${API_URL}/procesos/${id}`, {
+            method: "DELETE"
+        });
+
+        cargarProcesos();
+
+    } catch (error) {
+        alert("Error al eliminar proceso");
+        console.error(error);
+    }
+}
+
+// ============================
+// INICIALIZAR
+// ============================
+window.onload = cargarProcesos;
+</script>
+
+</body>
+</html>

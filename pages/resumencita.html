@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resumen de Cita</title>
+    <link rel="stylesheet" href="../style.css" />
+</head>
+
+<body>
+    <div class="menu-container">
+        <h2>Resumen de la Cita</h2>
+
+        <div id="resumen"></div>
+
+        <button onclick="guardarCita()">Confirmar</button>
+        <button class="logout" onclick="cancelar()">Cancelar</button>
+    </div>
+
+    <script>
+        const datos = JSON.parse(localStorage.getItem("cita_temporal"));
+
+        document.getElementById("resumen").innerHTML = `
+            <p><strong>Número:</strong> ${datos.numero}</p>
+            <p><strong>Nombres:</strong> ${datos.nombres}</p>
+            <p><strong>Cédula:</strong> ${datos.cedula}</p>
+            <p><strong>Tratamiento:</strong> ${datos.tratamiento}</p>
+            <p><strong>Fecha:</strong> ${datos.fecha}</p>
+            <p><strong>Hora:</strong> ${datos.hora}</p>
+        `;
+
+        function guardarCita() {
+            let citas = JSON.parse(localStorage.getItem("citas")) || [];
+            citas.push(datos);
+            localStorage.setItem("citas", JSON.stringify(citas));
+
+            localStorage.removeItem("cita_temporal");
+
+            alert("Cita registrada con éxito");
+            window.location.href = "agendar.html";
+        }
+
+        function cancelar() {
+            window.location.href = "ingresarCita.html";
+        }
+    </script>
+</body>
+
+</html>

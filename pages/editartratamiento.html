@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Tratamiento</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+    <h1>Editar Tratamiento</h1>
+
+    <form id="editarTratForm">
+        <label>Nombre del tratamiento</label>
+        <input type="text" id="nombre" required>
+
+        <label>Valor ($)</label>
+        <input type="number" id="valor" required>
+
+        <button type="submit">Actualizar</button>
+    </form>
+
+    <button onclick="volver()">Volver</button>
+
+    <script>
+        // Cargar tratamiento seleccionado
+        let index = localStorage.getItem("editar_trat");
+        let tratamientos = JSON.parse(localStorage.getItem("tratamientos")) || [];
+        let t = tratamientos[index];
+
+        document.getElementById("nombre").value = t.nombre;
+        document.getElementById("valor").value = t.valor;
+
+        // Guardar cambios
+        document.getElementById("editarTratForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            tratamientos[index] = {
+                nombre: document.getElementById("nombre").value,
+                valor: document.getElementById("valor").value
+            };
+
+            localStorage.setItem("tratamientos", JSON.stringify(tratamientos));
+            localStorage.removeItem("editar_trat");
+
+            alert("Tratamiento actualizado");
+            window.location.href = "tratamientos.html";
+        });
+
+        function volver() {
+            window.location.href = "tratamientos.html";
+        }
+    </script>
+
+</body>
+</html>

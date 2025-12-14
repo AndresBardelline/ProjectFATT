@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de Citas - Attenta</title>
+
+<link rel="stylesheet" href="styles.css">
+
+<style>
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+h1 { text-align: center; color: #7a3db8; }
+
+.navbar a {
+    margin-right: 12px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #7a3db8;
+}
+
+.options button {
+    padding: 10px 14px;
+    margin: 5px;
+    border: none;
+    border-radius: 6px;
+    background: #7a3db8;
+    color: white;
+    cursor: pointer;
+}
+.options button:hover { background: #622c95; }
+
+.form {
+    margin-top: 20px;
+    padding: 18px;
+    background: #f3e9ff;
+    border-radius: 12px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+th { background: #7a3db8; color: white; }
+
+.hidden { display: none; }
+
+.back {
+    display: inline-block;
+    margin-top: 20px;
+    color: #7a3db8;
+    font-weight: bold;
+}
+
+/* BOTONES ACCIONES */
+.btn-accion {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    color: white;
+}
+.btn-editar {
+    background: #5aa469;
+}
+.btn-editar:hover { background: #4b8f5c; }
+
+.btn-eliminar {
+    background: #d9534f;
+}
+.btn-eliminar:hover { background: #c9302c; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Gestión de Citas</h1>
+
+<nav class="navbar">
+    <a href="menu.html">Inicio</a>
+    <a href="facturar.html">Facturar</a>
+    <a href="inventario.html">Inventario</a>
+</nav>
+
+<h2>Opciones Disponibles</h2>
+
+<div class="options">
+    <button onclick="mostrar('formIngresar')">Ingresar Cita</button>
+    <button onclick="mostrar('tablaRegistros'); cargarTabla()">Registros de Citas</button>
+</div>
+
+<input type="hidden" id="citaId">
+
+<!-- FORMULARIO -->
+<div id="formIngresar" class="form hidden">
+    <h3>Ingresar / Editar Cita</h3>
+
+    <input type="text" id="nombres" placeholder="Nombres">
+    <input type="text" id="cedula" placeholder="Cédula">
+
+    <select id="tratamiento">
+        <option value="">Seleccione un tratamiento</option>
+    </select>
+
+    <input type="date" id="fecha">
+    <input type="time" id="hora">
+
+    <button onclick="guardarCita()">Guardar</button>
+</div>
+
+<!-- TABLA -->
+<div id="tablaRegistros" class="hidden">
+    <h3>Registros de Citas</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Nombres</th>
+                <th>Cédula</th>
+                <th>Tratamiento</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tbodyCitas"></tbody>
+    </table>
+</div>
+
+<a class="back" href="menu.html">Volver al menú principal</a>
+
+</div>
+
+<script>
+const API = "https://backendprojecto-svuv.onrender.com";
+
+// ================= MOSTRAR SECCIÓN =================
+function mostrar(id) {
+    document.getElementById("formIngresar").classList.add("hidden");
+    document.getElementById("tablaRegistros").classList.add("hidden");
+    document.getElementById(id).classList.remove("hidden");
+}
+
+// ================= CARGAR TRATAMIENTOS =================
+async function cargarTratamientos() {
+    const select = document.getElementById("tratamiento");
+    select.innerHTML = `<option value="">Seleccione un tratamiento</option>`;
+
+    const res = await fetch(`${API}/procesos`);
+    const procesos = await res.json();
+
+    procesos.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.nombre;
+        opt.textContent = `${p.nombre} - $${p.valor}`;
+        select.appendChild(opt);
+    });
+}
+
+// ================= GUARDAR / EDITAR CITA =================
+async function guardarCita() {
+    const id = document.getElementById("citaId").value;
+
+    const data = {
+        nombres: nombres.value.trim(),
+        cedula: cedula.value.trim(),
+        tratamiento: tratamiento.value,
+        fecha: fecha.value,
+        hora: hora.value
+    };
+
+    if (Object.values(data).some(v => !v)) {
+        alert("Complete todos los campos");
+        return;
+    }
+
+    const res = await fetch(
+        id ? `${API}/citas/${id}` : `${API}/citas`,
+        {
+            method: id ? "PUT" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        }
+    );
+
+    alert(id ? "Cita actualizada ✅" : "Cita guardada ✅");
+
+    document.getElementById("citaId").value = "";
+    nombres.value = "";
+    cedula.value = "";
+    tratamiento.value = "";
+    fecha.value = "";
+    hora.value = "";
+
+    mostrar("tablaRegistros");
+    cargarTabla();
+}
+
+// ================= CARGAR TABLA =================
+async function cargarTabla() {
+    const tbody = document.getElementById("tbodyCitas");
+    tbody.innerHTML = "";
+
+    const res = await fetch(`${API}/citas`);
+    const citas = await res.json();
+
+    citas.forEach(c => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${c.id}</td>
+            <td>${c.nombres}</td>
+            <td>${c.cedula}</td>
+            <td>${c.tratamiento}</td>
+            <td>${new Date(c.fecha).toLocaleDateString()}</td>
+            <td>${c.hora.slice(0,5)}</td>
+            <td>
+                <button class="btn-accion btn-editar" onclick="editarCita(${c.id})">✏️</button>
+                <button class="btn-accion btn-eliminar" onclick="eliminarCita(${c.id})">🗑️</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// ================= EDITAR =================
+async function editarCita(id) {
+    const res = await fetch(`${API}/citas`);
+    const citas = await res.json();
+    const c = citas.find(x => x.id === id);
+
+    if (!c) return;
+
+    document.getElementById("citaId").value = c.id;
+    nombres.value = c.nombres;
+    cedula.value = c.cedula;
+    tratamiento.value = c.tratamiento;
+    fecha.value = c.fecha;
+    hora.value = c.hora.slice(0,5);
+
+    mostrar("formIngresar");
+}
+
+// ================= ELIMINAR =================
+async function eliminarCita(id) {
+    if (!confirm("¿Eliminar esta cita?")) return;
+
+    await fetch(`${API}/citas/${id}`, { method: "DELETE" });
+    cargarTabla();
+}
+
+// ================= INIT =================
+window.onload = cargarTratamientos;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Citas</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <div class="menu-container">
+        <h2>Citas del Día</h2>
+
+        <table border="1" width="100%" style="margin-top: 20px; background: white; color: black;">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Nombres</th>
+                    <th>Cédula</th>
+                    <th>Tratamiento</th>
+                    <th>Hora</th>
+                </tr>
+            </thead>
+            <tbody id="tablaCitas"></tbody>
+        </table>
+
+        <button class="logout" onclick="volver()">Volver</button>
+    </div>
+
+<script>
+function cargarCitas() {
+    let citas = JSON.parse(localStorage.getItem("citas")) || [];
+
+    // Obtener fecha actual (AAAA-MM-DD)
+    let hoy = new Date().toISOString().split("T")[0];
+
+    // Filtrar solo citas del día
+    let citasHoy = citas.filter(c => c.fecha === hoy);
+
+    // Ordenar por hora
+    citasHoy.sort((a, b) => a.hora.localeCompare(b.hora));
+
+    let tabla = document.getElementById("tablaCitas");
+    tabla.innerHTML = "";
+
+    citasHoy.forEach(cita => {
+        tabla.innerHTML += `
+            <tr>
+                <td>${cita.numero}</td>
+                <td>${cita.nombres}</td>
+                <td>${cita.cedula}</td>
+                <td>${cita.tratamiento}</td>
+                <td>${cita.hora}</td>
+            </tr>
+        `;
+    });
+}
+
+function volver() {
+    window.location.href = "agendar.html";
+}
+
+cargarCitas();
+</script>
+
+</body>
+</html>

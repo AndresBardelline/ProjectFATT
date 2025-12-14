@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Producto</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Editar Producto</h2>
+
+    <form id="formEditar">
+        <input type="text" id="nombre" required>
+        <input type="number" id="precio" required>
+        <input type="number" id="cantidad" required>
+        <button type="submit">Guardar cambios</button>
+    </form>
+
+    <button class="logout" onclick="volver()">Volver</button>
+</div>
+
+<script>
+let productos = JSON.parse(localStorage.getItem("productos")) || [];
+let params = new URLSearchParams(window.location.search);
+let index = params.get("index");
+
+let producto = productos[index];
+
+document.getElementById("nombre").value = producto.nombre;
+document.getElementById("precio").value = producto.precio;
+document.getElementById("cantidad").value = producto.cantidad;
+
+document.getElementById("formEditar").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    producto.nombre = nombre.value;
+    producto.precio = precio.value;
+    producto.cantidad = cantidad.value;
+
+    productos[index] = producto;
+    localStorage.setItem("productos", JSON.stringify(productos));
+
+    alert("Producto actualizado");
+    window.location.href = "productos.html";
+});
+
+function volver() {
+    window.location.href = "productos.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editar Cita</title>
+    <link rel="stylesheet" href="../style.css" />
+</head>
+
+<body>
+    <div class="menu-container">
+        <h2>Editar Cita</h2>
+
+        <form id="editarForm">
+            <input type="number" id="numero" required />
+            <input type="text" id="nombres" required />
+            <input type="text" id="cedula" required maxlength="10" />
+            <input type="text" id="tratamiento" required />
+            <input type="date" id="fecha" required />
+            <input type="time" id="hora" required />
+
+            <button type="submit">Guardar Cambios</button>
+            <button class="logout" onclick="volver()">Cancelar</button>
+        </form>
+    </div>
+
+    <script>
+        let index = localStorage.getItem("editar_index");
+        let citas = JSON.parse(localStorage.getItem("citas")) || [];
+        let cita = citas[index];
+
+        document.getElementById("numero").value = cita.numero;
+        document.getElementById("nombres").value = cita.nombres;
+        document.getElementById("cedula").value = cita.cedula;
+        document.getElementById("tratamiento").value = cita.tratamiento;
+        document.getElementById("fecha").value = cita.fecha;
+        document.getElementById("hora").value = cita.hora;
+
+        document.getElementById("editarForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            citas[index] = {
+                numero: document.getElementById("numero").value,
+                nombres: document.getElementById("nombres").value,
+                cedula: document.getElementById("cedula").value,
+                tratamiento: document.getElementById("tratamiento").value,
+                fecha: document.getElementById("fecha").value,
+                hora: document.getElementById("hora").value,
+            };
+
+            localStorage.setItem("citas", JSON.stringify(citas));
+            localStorage.removeItem("editar_index");
+
+            alert("Cita actualizada");
+            window.location.href = "registroCitas.html";
+        });
+
+        function volver() {
+            window.location.href = "registroCitas.html";
+        }
+    </script>
+</body>
+
+</html>
